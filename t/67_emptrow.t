@@ -7,7 +7,7 @@ use Config;
 use Test::More;
 
 BEGIN {
-    plan tests => 66;
+    plan tests => 68;
 
     use_ok "Text::CSV_XS", ("csv");
     plan skip_all => "Cannot load Text::CSV_XS" if $@;
@@ -168,6 +168,14 @@ if (exists  $Config{useperlio} &&
     }
 else {
     ok (1, "No PerlIO available for this test") for 1..8;
+    }
+
+{   # GHSA-pc24-9mcx-v76m
+    my @ser = (42, undef, "empty");
+    my $csv = Text::CSV_XS->new ({ skip_empty_rows => sub { \@ser } });
+    ok ($csv->parse ("\n"), "Skip empty rows without other data");
+    $ser[1] = "";  # XS won't return undef
+    is_deeply ([ $csv->fields ], \@ser, "Forced content for empty row");
     }
 
 1;
