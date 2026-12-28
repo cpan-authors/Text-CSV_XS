@@ -471,7 +471,8 @@ Possible values for this attribute are
         csv (in => $fh. skip_empty_rows => sub { 0; });
 
     The values in the returned array-ref should be basic types. All references,
-    booleans and objects are not allowed and are silently replaced with `""`.
+    and objects are not allowed and are silently replaced with `""`.  Booleans
+    are silently replaced with its internal representation `0` or `1`.
 
 Without arguments, the current value is returned: `0`, `1`, `eof`, `die`,
 `croak` or the callback.

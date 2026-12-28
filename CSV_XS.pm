@@ -2166,7 +2166,8 @@ will cause the parse to stop, so these are equivalent in behavior:
  csv (in => $fh. skip_empty_rows => sub { 0; });
 
 The values in the returned array-ref should be basic types. All references,
-booleans and objects are not allowed and are silently replaced with C<"">.
+and objects are not allowed and are silently replaced with C<"">.  Booleans
+are silently replaced with its internal representation C<0> or C<1>.
 
 =back
 

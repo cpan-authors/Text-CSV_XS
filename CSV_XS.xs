@@ -1115,7 +1115,10 @@ static char *cx_formula (pTHX_ csv_t *csv, SV *sv, STRLEN *len, int f) {
 	    unless (csv->is_bound) sv_free (sv);			\
 	    sv = NULL;							\
 	    seenSomething = FALSE;					\
-	    if (ser == 2) return FALSE;					\
+	    if (ser == 2) {						\
+		c = EOF;						\
+		csv->useIO |= useIO_EOF;				\
+		}							\
 	    break;							\
 	    }								\
 	}								\
@@ -1409,7 +1412,7 @@ static void cx_ParseError (pTHX_ csv_t *csv, int xse, STRLEN pos, int line) {
 
 #define CsvGet(csv,src)		cx_CsvGet (aTHX_ csv, src)
 static int cx_CsvGet (pTHX_ csv_t *csv, SV *src) {
-    unless (csv->useIO)
+    if (!csv->useIO || csv->useIO & useIO_EOF)
 	return EOF;
 
     if (csv->tmp && csv->eol_pos >= 0) {
@@ -2158,7 +2161,7 @@ EOLX:
 
 		    waitingForField = 0;
 
-		    if (!is_csv_binary (c2)) {
+		    unless (is_csv_binary (c2)) {
 			/* ,1,"foo\n 3",,bar,\r
 			 * baz,4
 			 * ^

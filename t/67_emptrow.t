@@ -149,7 +149,7 @@ if (exists  $Config{useperlio} &&
 	    $Config{useperlio} eq "define") {
     # Skipping an empty row must not release the caller's bound scalar
     foreach my $t (
-	    [ 2, "1,2\n\n3,4\n", 2 ],	# eof: stops at the empty row
+	    [ 2, "1,2\n\n3,4\n", 1 ],	# eof: stops at the empty row
 	    [ 1, "1,2\n\n",      1 ],	# skip: trailing empty line
 	    [ 1, "1,2\n\n3,4\n", 2 ],	# skip: empty row mid-stream
 	    [ 0, "1,2\n3,4\n",   2 ],	# no empty row at all

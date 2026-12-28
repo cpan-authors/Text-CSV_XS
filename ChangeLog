@@ -1,7 +1,8 @@
-1.66	- 2026-12-28, H.Merijn Brand
+1.66	- 2026-12-29, H.Merijn Brand
     * Exclude EOF/2012 from calling error callback (issue 69)
     * Fix location for csv (on_error => ...)
     * Fix undef and references in skip_empty_rows cb return values
+      - thanks Connor for valuable feedback and test cases
 
 1.65	- 2026-10-15, H.Merijn Brand
     * CPAN.org does not forward email anymore
