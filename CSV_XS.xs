@@ -1162,14 +1162,15 @@ static char *cx_formula (pTHX_ csv_t *csv, SV *sv, STRLEN *len, int f) {
 									\
 	for (i = 0; i <= n; i++) {					\
 	    SV **svp = av_fetch (avp, i, FALSE);			\
-	    sv = svp && *svp && SvOK (*svp) ? *svp : NULL;		\
-	    if (sv) {							\
-		SvREFCNT_inc (sv);					\
-		/* upgrade IV to IVPV if needed */			\
-		(void)SvPV_nolen (sv);					\
+	    sv = svp && *svp && SvOK (*svp) ? *svp : NULL;              \
+	    if (sv && !SvROK (sv)) {					\
+		STRLEN l;						\
+		const char *p = SvPV (*svp, l);				\
+		sv = newSVpvn (p, l);					\
+		if (SvUTF8 (*svp)) SvUTF8_on (sv);			\
 		}							\
 	    else							\
-		sv = newSVpv ("", 0);					\
+		sv = newSVpvn ("", 0);					\
 	    AV_PUSH;							\
 	    }								\
 	return TRUE;							\

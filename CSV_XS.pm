@@ -2165,6 +2165,9 @@ will cause the parse to stop, so these are equivalent in behavior:
  csv (in => $fh, skip_empty_rows => "stop");
  csv (in => $fh. skip_empty_rows => sub { 0; });
 
+The values in the returned array-ref should be basic types. All references,
+booleans and objects are not allowed and are silently replaced with C<"">.
+
 =back
 
 Without arguments, the current value is returned: C<0>, C<1>, C<eof>, C<die>,
@@ -3870,7 +3873,7 @@ as field names. The first line is considered data instead of headers.
 =item HASH
 X<HASH>
 
-If C<headers> is a hash reference, this implies C<auto>, but header fields
+If C<headers> is a hash reference, this implies C<auto>,  but header fields
 that exist as key in the hashref will be replaced by the value for that
 key. Given a CSV file like
 

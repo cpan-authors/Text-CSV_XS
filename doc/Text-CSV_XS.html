@@ -578,6 +578,8 @@ $csv-&gt;skip_empty_rows (sub { [ 42, $., undef, &quot;empty&quot; ] });</code><
 <pre><code>csv (in =&gt; $fh, skip_empty_rows =&gt; &quot;stop&quot;);
 csv (in =&gt; $fh. skip_empty_rows =&gt; sub { 0; });</code></pre>
 
+<p>The values in the returned array-ref should be basic types. All references, booleans and objects are not allowed and are silently replaced with <code>&quot;&quot;</code>.</p>
+
 </dd>
 </dl>
 

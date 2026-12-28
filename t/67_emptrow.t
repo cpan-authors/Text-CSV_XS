@@ -171,10 +171,10 @@ else {
     }
 
 {   # GHSA-pc24-9mcx-v76m
-    my @ser = (42, undef, "empty");
+    my @ser = (42, undef, [ 1..3 ], Text::CSV_XS->new, "empty");
     my $csv = Text::CSV_XS->new ({ skip_empty_rows => sub { \@ser } });
     ok ($csv->parse ("\n"), "Skip empty rows without other data");
-    $ser[1] = "";  # XS won't return undef
+    $ser[$_] = "" for 1, 2, 3;  # XS won't return undef
     is_deeply ([ $csv->fields ], \@ser, "Forced content for empty row");
     }
 

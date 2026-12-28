@@ -55,7 +55,7 @@
 .\" ========================================================================
 .\"
 .IX Title "CSV_XS 3"
-.TH CSV_XS 3 2026-11-06 "perl v5.44.0" "User Contributed Perl Documentation"
+.TH CSV_XS 3 2026-12-28 "perl v5.44.0" "User Contributed Perl Documentation"
 .\" For nroff, turn off justification. Always turn off hyphenation. String
 .\" and register settings are required by groff 1.23.0 and later. Changing
 .\" tag separation back to 1n is required by groff 1.24.0 and later.
@@ -603,6 +603,9 @@ will cause the parse to stop, so these are equivalent in behavior:
 \& csv (in => $fh, skip_empty_rows => "stop");
 \& csv (in => $fh. skip_empty_rows => sub { 0; });
 .Ve
+.Sp
+The values in the returned array\-ref should be basic types. All references,
+booleans and objects are not allowed and are silently replaced with \f(CR""\fR.
 .PP
 Without arguments, the current value is returned: \f(CR0\fR, \f(CR1\fR, \f(CR\*(C`eof\*(C'\fR, \f(CR\*(C`die\*(C'\fR,
 \&\f(CR\*(C`croak\*(C'\fR or the callback.
@@ -2600,7 +2603,7 @@ as field names. The first line is considered data instead of headers.
 HASH
 .IX Xref "HASH"
 .IX Item "HASH"
-If \f(CR\*(C`headers\*(C'\fR is a hash reference, this implies \f(CR\*(C`auto\*(C'\fR, but header fields
+If \f(CR\*(C`headers\*(C'\fR is a hash reference, this implies \f(CR\*(C`auto\*(C'\fR,  but header fields
 that exist as key in the hashref will be replaced by the value for that
 key. Given a CSV file like
 .Sp

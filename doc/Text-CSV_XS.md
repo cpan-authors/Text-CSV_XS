@@ -470,6 +470,9 @@ Possible values for this attribute are
         csv (in => $fh, skip_empty_rows => "stop");
         csv (in => $fh. skip_empty_rows => sub { 0; });
 
+    The values in the returned array-ref should be basic types. All references,
+    booleans and objects are not allowed and are silently replaced with `""`.
+
 Without arguments, the current value is returned: `0`, `1`, `eof`, `die`,
 `croak` or the callback.
 
@@ -2132,7 +2135,7 @@ or `skip`.
 - HASH
 
 
-    If `headers` is a hash reference, this implies `auto`, but header fields
+    If `headers` is a hash reference, this implies `auto`,  but header fields
     that exist as key in the hashref will be replaced by the value for that
     key. Given a CSV file like
 

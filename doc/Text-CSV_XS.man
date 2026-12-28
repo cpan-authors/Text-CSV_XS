@@ -465,6 +465,10 @@ METHODS
           csv (in => $fh, skip_empty_rows => "stop");
           csv (in => $fh. skip_empty_rows => sub { 0; });
 
+         The values in the returned array-ref should be basic types. All
+         references, booleans and objects are not allowed and are silently
+         replaced with "".
+
        Without arguments, the current value is returned: 0, 1, "eof", "die",
        "croak" or the callback.
 
@@ -2013,7 +2017,7 @@ FUNCTIONS
           csv (in => $aoa, out => $fh, headers => [qw( code description price )]);
 
        HASH
-         If "headers" is a hash reference, this implies "auto", but header
+         If "headers" is a hash reference, this implies "auto",  but header
          fields that exist as key in the hashref will be replaced by the value
          for that key. Given a CSV file like
 
@@ -3299,4 +3303,4 @@ COPYRIGHT AND LICENSE
        This library is free software;  you can redistribute and/or modify it
        under the same terms as Perl itself.
 
-perl v5.44.0                      2026-11-06                         CSV_XS(3)
+perl v5.44.0                      2026-12-28                         CSV_XS(3)
