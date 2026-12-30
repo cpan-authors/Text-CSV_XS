@@ -2167,7 +2167,7 @@ will cause the parse to stop, so these are equivalent in behavior:
 
 The values in the returned array-ref should be basic types. All references,
 and objects are not allowed and are silently replaced with C<"">.  Booleans
-are silently replaced with its internal representation C<0> or C<1>.
+are silently replaced with its internal representation C<""> or C<1>.
 
 =back
 

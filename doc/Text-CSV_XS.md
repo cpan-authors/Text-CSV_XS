@@ -472,7 +472,7 @@ Possible values for this attribute are
 
     The values in the returned array-ref should be basic types. All references,
     and objects are not allowed and are silently replaced with `""`.  Booleans
-    are silently replaced with its internal representation `0` or `1`.
+    are silently replaced with its internal representation `""` or `1`.
 
 Without arguments, the current value is returned: `0`, `1`, `eof`, `die`,
 `croak` or the callback.

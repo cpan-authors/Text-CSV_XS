@@ -23,6 +23,7 @@ sub cb_fix	{ [ 42, 2,  undef, "empty" ] }
 sub cb_def	{ [ 42, 2,  "x",   "empty" ] }
 sub cb_last	{ [ @last ] }
 sub cb_true	{ [ 42, 1 == 1 ] }
+sub cb_false	{ [ 42, 1 == 2 ] }
 sub cb_ref	{ [ 42, []  ] }
 sub cb_hole	{ my @a; $a[1] = "x"; \@a }
 sub cb_ro	{ my $x = "abc"; Internals::SvREADONLY ($x, 1); [ 42, $x ] }
@@ -47,6 +48,7 @@ my %case = (
     readonly	=> [ "getline",	"a,b\n\nc,d\n",		\&cb_ro		],
     hole	=> [ "getline",	"a,b\n\nc,d\n",		\&cb_hole	],
     true	=> [ "getline",	"a,b\n\nc,d\n",		\&cb_true	],
+    false	=> [ "getline",	"a,b\n\nc,d\n",		\&cb_false	],
     ref		=> [ "getline",	"a,b\n\nc,d\n",		\&cb_ref	],
     one_undef	=> [ "getline",	"a,b\n\nc,d\n",		\&cb_undef	],
     no_fields	=> [ "getline",	"a,b\n\nc,d\n",		\&cb_none	],
@@ -92,7 +94,7 @@ if (@ARGV) {
     }
 
 require Test::More;
-Test::More->import (tests => 45);
+Test::More->import (tests => 47);
 
 $ENV{PERL5LIB} = join $Config{path_sep} => @INC;
 END { @ARGV or unlink $tfn; }
@@ -184,9 +186,11 @@ sub no_undef {
     #   replaced with ""."
     $r = run_case ("ref", "Not a basic type: ref");
     is_deeply ($r, [[qw( a b )],[ 42, "" ],[qw( c d )]],	"Replaced ref with empty string");
-    # "true" is not detectable as such in XS and silently replaced with 0 or 1
-    $r = run_case ("true", "Boolean");
-    is_deeply ($r, [[qw( a b )],[ 42, 1 ],[qw( c d )]],		"Replaced true with 1 string");
+    # "true" and "false" are not detectable as such in XS and silently replaced with "" or 1
+    $r = run_case ("true",  "Boolean");
+    is_deeply ($r, [[qw( a b )],[ 42, 1  ],[qw( c d )]],	"Replaced true with 1 string");
+    $r = run_case ("false", "Boolean");
+    is_deeply ($r, [[qw( a b )],[ 42, "" ],[qw( c d )]],	"Replaced false with '' string");
 
     # Open: the documentation has "sub { [] }" as example, but does not tell
     # what the result is for a list with no fields or with only one undef
