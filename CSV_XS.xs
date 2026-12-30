@@ -23,6 +23,7 @@
 
 #define MAINT_DEBUG		0
 #define MAINT_DEBUG_EOL		0
+#define MAINT_DEBUG_CMNT	0
 
 #define BUFFER_SIZE		1024
 
@@ -2228,7 +2229,66 @@ EOLX:
 		    goto EOLX;
 		    }
 
-		if (csv->useIO && csv->eol_len == 0) {
+#if MAINT_DEBUG > 1 || MAINT_DEBUG_EOL > 0
+	    (void)fprintf (stderr, "# %04d %d/%d/%03x eolx = %d, eol_pos = %d, tp: %02x (cr: %d, c0: %d)\t%s (eol = %s (%d)), useIO: %d\n",
+		__LINE__, waitingForField ? 1 : 0, sv ? 1 : 0, f, csv->eolx, csv->eol_pos, csv->eol_type, csv->eol_is_cr, c0,
+		_pretty_strl (csv->bptr + csv->used), _pretty_strl (csv->eol), csv->eol_len, csv->useIO);
+#endif
+		if (csv->eol_len == 0) {
+		    /* 42\r#note\r43
+		     *     ^
+		     */
+		    if (csv->comment_str && !f && c2 == *csv->comment_str) {
+			STRLEN cl = strlen ((char *)csv->comment_str);
+
+#if MAINT_DEBUG > 5 || MAINT_DEBUG_CMNT > 0
+			(void)fprintf (stderr,
+			    "# %04d COMMENT? cl = %d, size = %d, used = %d, eol_cr = %d\n",
+			    __LINE__, cl, csv->size, csv->used, csv->eol_is_cr);
+#endif
+			if (cl == 1 || (
+			   (csv->size - csv->used >= cl - 1 &&
+			     !memcmp (csv->bptr + csv->used, csv->comment_str + 1, cl - 1) &&
+			     (csv->used += cl - 1)))) {
+			    /* EOL still unset, so scan for \r, \n or \r\n */
+			    char *p = csv->bptr + csv->used; /* at 'n' of note */
+#if MAINT_DEBUG > 5 || MAINT_DEBUG_CMNT > 0
+			(void)fprintf (stderr,
+			    "# %04d COMMENT! cl = %d, size = %d, used = %d, p = %s\n",
+			    __LINE__, cl, csv->size, csv->used, _pretty_strl (p));
+#endif
+			    int u = 0;
+			    while (p && *p && *p != CH_CR && *p != CH_NL) { p++; u++; };
+#if MAINT_DEBUG > 5 || MAINT_DEBUG_CMNT > 0
+			(void)fprintf (stderr,
+			    "# %04d COMMENT! cl = %d, size = %d, used = %d, u = %d, cl = %d\n",
+			    __LINE__, cl, csv->size, csv->used, u, cl);
+#endif
+			    if (p && *p && u) {
+				if (*p == CH_CR && p[1] && p[1] == CH_NL) u++;
+				csv->used += u;
+#if MAINT_DEBUG > 5 || MAINT_DEBUG_CMNT > 0
+			(void)fprintf (stderr,
+			    "# %04d COMMENT! cl = %d, size = %d, used = %d, u = %d\n",
+			    __LINE__, cl, csv->size, csv->used, u);
+#endif
+				}
+			    else {
+				csv->used = csv->size;
+				}
+			    csv->fld_idx  = csv->strict_n ? csv->strict_n - 1 : 0;
+			    c             = CSV_GET;
+			    seenSomething = FALSE;
+#if MAINT_DEBUG > 5 || MAINT_DEBUG_CMNT > 0
+			    (void)fprintf (stderr, "# %04d COMMENT!, SKIPPED\n", __LINE__);
+#endif
+			    unless (csv->useIO)
+				csv->has_ahead = 214;	/* abuse */
+			    if (c == EOF)
+				break;
+			    goto restart;
+			    }
+			}
 		    if (!is_csv_binary (c2)
 			    /* ,1,"foo\n 3",,bar\r
 			     * baz,4
@@ -2239,8 +2299,8 @@ EOLX:
 			     *                     ^
 			     */
 #if MAINT_DEBUG_EOL > 0
-    (void)fprintf (stderr, "# %04d parse eol CR/IO: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x, c: %d, c2: %d)\n",
-	__LINE__, _pretty_str (csv->eol, csv->eol_len), csv->eol_len, csv->eol_is_cr, csv->eolx, csv->eol_pos, csv->eol_type, c, c2);
+	(void)fprintf (stderr, "# %04d parse eol CR/IO: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x, c: %d, c2: %d)\n",
+	    __LINE__, _pretty_str (csv->eol, csv->eol_len), csv->eol_len, csv->eol_is_cr, csv->eolx, csv->eol_pos, csv->eol_type, c, c2);
 #endif
 			if (csv->strict_eol && csv->eol_type) {
 			    unless (csv->eol_type == EOL_TYPE_CR)
@@ -2287,20 +2347,44 @@ EOLX:
 		if (csv->comment_str && !f && !spl && c == *csv->comment_str) {
 		    STRLEN cl = strlen ((char *)csv->comment_str);
 
-#if MAINT_DEBUG > 5
+#if MAINT_DEBUG > 5 || MAINT_DEBUG_CMNT > 0
 		    (void)fprintf (stderr,
-			"# %04d COMMENT? cl = %d, size = %d, used = %d\n",
-			__LINE__, cl, csv->size, csv->used);
+			"# %04d COMMENT? cl = %d, size = %d, used = %d, eol_is_cr = %d, eol = %s\n",
+			__LINE__, cl, csv->size, csv->used, csv->eol_is_cr, _pretty_strl (csv->eol));
 #endif
 		    if (cl == 1 || (
 		       (csv->size - csv->used >= cl - 1 &&
 			 !memcmp (csv->bptr + csv->used, csv->comment_str + 1, cl - 1) &&
 			 (csv->used += cl - 1)))) {
-			csv->used     = csv->size;
+			char *p = csv->bptr + csv->used;
+			char  n = csv->eol_is_cr ? CH_CR : CH_NL;
+			int   u = 0;
+#if MAINT_DEBUG > 5 || MAINT_DEBUG_CMNT > 0
+			(void)fprintf (stderr,
+			    "# %04d COMMENT! cl = %d, size = %d, used = %d, p = %s\n",
+			    __LINE__, cl, csv->size, csv->used, _pretty_strl (p));
+#endif
+			while (p && *p && *p != CH_CR && *p != n) { p++; u++; };
+#if MAINT_DEBUG > 5 || MAINT_DEBUG_CMNT > 0
+			(void)fprintf (stderr,
+			    "# %04d COMMENT! cl = %d, size = %d, used = %d, u = %d, cl = %d, p = %s\n",
+			    __LINE__, cl, csv->size, csv->used, u, cl, _pretty_strl (p));
+#endif
+			if (p && *p && u) {
+			    csv->used = u + cl + 1;
+#if MAINT_DEBUG > 5 || MAINT_DEBUG_CMNT > 0
+		    (void)fprintf (stderr,
+			"# %04d COMMENT! cl = %d, size = %d, used = %d, u = %d\n",
+			__LINE__, cl, csv->size, csv->used, u);
+#endif
+			    }
+			else {
+			    csv->used = csv->size;
+			    }
 			csv->fld_idx  = csv->strict_n ? csv->strict_n - 1 : 0;
 			c             = CSV_GET;
 			seenSomething = FALSE;
-#if MAINT_DEBUG > 5
+#if MAINT_DEBUG > 5 || MAINT_DEBUG_CMNT > 0
 			(void)fprintf (stderr, "# %04d COMMENT, SKIPPED\n", __LINE__);
 #endif
 			unless (csv->useIO)
@@ -2473,6 +2557,9 @@ static int cx_c_xsParse (pTHX_ csv_t csv, HV *hv, AV *av, AV *avf, SV *src, bool
     (void)hv_store (hv, "_RECNO", 6, newSViv (++csv.recno), 0);
     (void)hv_store (hv, "_EOF",   4, &PL_sv_no,             0);
 
+    if (csv.has_ahead == 214)
+	csv.has_ahead = 0;
+    else
     if (csv.strict) {
 	STRLEN nf = csv.is_bound ? csv.fld_idx ? csv.fld_idx - 1 : 0 : av_len (av);
 #if MAINT_DEBUG > 6

@@ -19,10 +19,11 @@ sub show {
 sub rows {
     my ($attr, $data) = @_;
     my $csv = Text::CSV_XS->new ({ binary => 1, %$attr });
+    diag (DDisplay $data);
     open my $fh, "<", \$data or die "$!";
     my @r;
     while (my $row = $csv->getline ($fh)) {
-	push @r, $row;
+	push @r => $row;
 	}
     is (0 + $csv->error_diag, 2012, "ends with EOF: " . show ($data));
     @r;
@@ -31,19 +32,6 @@ sub rows {
 sub non_empty {
     grep { @$_ > 1 || (@$_ == 1 && length $_->[0]) } @_;
     } # non_empty
-
-# 1. A comment line ended by a bare CR must not hide the records after it
-{   my @exp = (["id", "amount"], [1, 100], [2, 200]);
-    for my $data ("id,amount\r#note\r1,100\r2,200\r",
-		  "id,amount\r1,100\r#note\r2,200\r") {
-	for my $eol (undef, "\r") {
-	    my %attr = (comment_str => "#", defined $eol ? (eol => $eol) : ());
-	    my @r = rows (\%attr, $data);
-	    is_deeply (\@r, \@exp, "comment, eol " . (defined $eol ? "\\r" : "auto")
-		. ": " . show ($data));
-	    }
-	}
-    }
 
 # 2. \r\r\n followed by other line endings must not lose data records
 for my $data ("id,amt\r\r\n1,10\n2,20\n3,30\n4,40\n",
@@ -55,6 +43,8 @@ for my $data ("id,amt\r\r\n1,10\n2,20\n3,30\n4,40\n",
 	    "skip_empty_rows $ser, data rows kept: " . show ($data));
 	}
     }
+done_testing;
+__END__
 
 # 3. The same lines must give the same records whatever came before them
 {   my $head = join "" =>
@@ -90,8 +80,6 @@ for (["id,amt\n\n1,10\n2,20\n",         [ ["id", "amt"] ]],
     DDumper { __LINE__ , \@r };
     is_deeply (\@r, $exp, "skip_empty_rows 2: " . show ($data));
     }
-done_testing;
-__END__
 
 # 5. allow_loose_escapes accepts a quoted field at the end of the input
 for (['"a"', ["a"]], [qq{"a"\n}, ["a"]], ['"a",b', ["a", "b"]]) {

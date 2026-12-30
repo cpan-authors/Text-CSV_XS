@@ -12,7 +12,7 @@ BEGIN {
 	}
     else {
 	require Encode;
-	plan tests => 71;
+	plan tests => 77;
 	}
     require "./t/util.pl";
     }
@@ -128,6 +128,28 @@ foreach my $io (1, 0) {
 	is_deeply ([ $csv->fields ], [ "a", "b" ], "Data in parse");
 	ok ($csv->parse ("# some comment"), "Parse comment");
 	is_deeply ([ $csv->fields ], [ ], "Comment in parse");
+	}
+    }
+
+# A comment line ended by a bare CR must not hide the records after it
+{   my @exp = (["id", "amount"], [1, 100], [2, 200]);
+    for my $eol (undef, "\r", "\n") {
+	my $rs = $eol ? $eol : "\r";
+	for my $data ("id,amount${rs}#note${rs}1,100${rs}2,200${rs}",
+		      "id,amount${rs}1,100${rs}#note${rs}2,200${rs}") {
+	    my $csv = Text::CSV_XS->new ({
+		binary      => 1,
+		comment_str => "#",
+		defined $eol ? (eol => $eol) : (),
+		});
+	    my @csv;
+	    open my $fh, "<", \$data or die "$!";
+	    while (my $row = $csv->getline ($fh)) {
+		push @csv => $row;
+		}
+	    is_deeply (\@csv, \@exp, "comment, eol " .
+		    (defined $eol ? $eol eq "\r" ? "\\r" : "\\n" : "auto"));
+	    }
 	}
     }
 
