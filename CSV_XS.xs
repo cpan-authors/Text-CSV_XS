@@ -1759,8 +1759,8 @@ restart:
 		     *                   ^
 		     */
 #if MAINT_DEBUG_EOL > 0
-    (void)fprintf (stderr, "# %04d parse eol NL/EOLX: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x, c: %d, c2: %d)\n",
-	__LINE__, _pretty_str (csv->eol, csv->eol_len), csv->eol_len, csv->eol_is_cr, csv->eolx, csv->eol_pos, csv->eol_type, c, c2);
+		    (void)fprintf (stderr, "# %04d parse eol NL/EOLX: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x, c: %d, c2: %d)\n",
+			__LINE__, _pretty_str (csv->eol, csv->eol_len), csv->eol_len, csv->eol_is_cr, csv->eolx, csv->eol_pos, csv->eol_type, c, c2);
 #endif
 		    if (csv->strict_eol && csv->eol_type && csv->eol_type != eolt)
 			ERROR_EOL;
@@ -1816,8 +1816,8 @@ restart:
 			 *            ^
 			 */
 #if MAINT_DEBUG_EOL > 0
-    (void)fprintf (stderr, "# %04d parse eol CR: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x, c: %d, c2: %d, c3: %d)\n",
-	__LINE__, _pretty_str (csv->eol, csv->eol_len), csv->eol_len, csv->eol_is_cr, csv->eolx, csv->eol_pos, csv->eol_type, c, c2);
+			(void)fprintf (stderr, "# %04d parse eol CR: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x, c: %d, c2: %d, c3: %d)\n",
+			    __LINE__, _pretty_str (csv->eol, csv->eol_len), csv->eol_len, csv->eol_is_cr, csv->eolx, csv->eol_pos, csv->eol_type, c, c2);
 #endif
 			AV_PUSH;
 			return TRUE;
@@ -1830,8 +1830,8 @@ restart:
 			 *              ^
 			 */
 #if MAINT_DEBUG_EOL > 0
-    (void)fprintf (stderr, "# %04d parse eol CRNL: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x, c: %d, c2: %d, c3: %d)\n",
-	__LINE__, _pretty_str (csv->eol, csv->eol_len), csv->eol_len, csv->eol_is_cr, csv->eolx, csv->eol_pos, csv->eol_type, c, c2, c3);
+			(void)fprintf (stderr, "# %04d parse eol CRNL: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x, c: %d, c2: %d, c3: %d)\n",
+			    __LINE__, _pretty_str (csv->eol, csv->eol_len), csv->eol_len, csv->eol_is_cr, csv->eolx, csv->eol_pos, csv->eol_type, c, c2, c3);
 #endif
 			if (csv->strict_eol && csv->eol_type && csv->eol_type != EOL_TYPE_CRNL)
 			    ERROR_EOL;
@@ -1847,8 +1847,8 @@ restart:
 			     *              ^
 			     */
 #if MAINT_DEBUG_EOL > 0
-    (void)fprintf (stderr, "# %04d parse set CR: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x, c: %d, c2: %d, c3: %d)\n",
-	__LINE__, _pretty_str (csv->eol, csv->eol_len), csv->eol_len, csv->eol_is_cr, csv->eolx, csv->eol_pos, csv->eol_type, c, c2, c3);
+			    (void)fprintf (stderr, "# %04d parse set CR: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x, c: %d, c2: %d, c3: %d)\n",
+				__LINE__, _pretty_str (csv->eol, csv->eol_len), csv->eol_len, csv->eol_is_cr, csv->eolx, csv->eol_pos, csv->eol_type, c, c2, c3);
 #endif
 			    if (csv->strict_eol && csv->eol_type) {
 				unless (csv->eol_type == EOL_TYPE_CR)
@@ -1859,6 +1859,9 @@ restart:
 				return TRUE;
 				}
 
+#if MAINT_DEBUG_EOL > 0
+			    (void)fprintf (stderr, "# %04d EOL_CR\n", __LINE__);
+#endif
 			    set_eol_is_cr (csv);
 			    if (f & CSV_FLAGS_QUO) f ^= CSV_FLAGS_QUO;
 			    c = c0 = CH_CR;
@@ -1871,16 +1874,20 @@ restart:
 			     * ^
 			     */
 #if MAINT_DEBUG_EOL > 0
-    (void)fprintf (stderr, "# %04d parse set CR/BIN: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x, c: %d, c2: %d, c3: %d)\n",
-	__LINE__, _pretty_str (csv->eol, csv->eol_len), csv->eol_len, csv->eol_is_cr, csv->eolx, csv->eol_pos, csv->eol_type, c, c2, c3);
+			    (void)fprintf (stderr, "# %04d parse set CR/BIN: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x, c: %d, c2: %d, c3: %d)\n",
+				__LINE__, _pretty_str (csv->eol, csv->eol_len), csv->eol_len, csv->eol_is_cr, csv->eolx, csv->eol_pos, csv->eol_type, c, c2, c3);
 #endif
 			    if (csv->strict_eol && csv->eol_type) {
 				unless (csv->eol_type == EOL_TYPE_CR)
 				    ERROR_EOL;
 				csv->eol_is_cr = 1;
 				}
-			    else
+			    else {
+#if MAINT_DEBUG_EOL > 0
+				(void)fprintf (stderr, "# %04d EOL_CR\n", __LINE__);
+#endif
 				set_eol_is_cr (csv);
+				}
 			    csv->used--;
 			    csv->has_ahead++;
 			    AV_PUSH;
@@ -2137,9 +2144,9 @@ EOLX:
 		    SET_EOL_TYPE (csv, EOL_TYPE_CRNL);
 
 #if MAINT_DEBUG > 1 || MAINT_DEBUG_EOL > 0
-	    (void)fprintf (stderr, "# %04d %d/%d/%03x pos %d = CRNL, eolx = %d, eol_pos = %d, tp: %02x (cr: %d, c0: %d)\t%s (eol = %s)\n",
-		__LINE__, waitingForField ? 1 : 0, sv ? 1 : 0, f, spl, csv->eolx, csv->eol_pos, csv->eol_type, csv->eol_is_cr, c0,
-		_pretty_strl (csv->bptr + csv->used), _pretty_strl (csv->eol));
+		    (void)fprintf (stderr, "# %04d %d/%d/%03x pos %d = CRNL, eolx = %d, eol_pos = %d, tp: %02x (cr: %d, c0: %d)\t%s (eol = %s)\n",
+			__LINE__, waitingForField ? 1 : 0, sv ? 1 : 0, f, spl, csv->eolx, csv->eol_pos, csv->eol_type, csv->eol_is_cr, c0,
+			_pretty_strl (csv->bptr + csv->used), _pretty_strl (csv->eol));
 #endif
 		    c = c2;
 		    goto EOLX;
@@ -2155,8 +2162,12 @@ EOLX:
 				ERROR_EOL;
 			    csv->eol_is_cr = 1;
 			    }
-			else
+			else {
+#if MAINT_DEBUG_EOL > 0
+			    (void)fprintf (stderr, "# %04d EOL_CR\n", __LINE__);
+#endif
 			    set_eol_is_cr (csv);
+			    }
 			goto EOLX;
 			}
 
@@ -2171,8 +2182,12 @@ EOLX:
 			    unless (csv->eol_type == EOL_TYPE_CR)
 				ERROR_EOL;
 			    }
-			else
+			else {
+#if MAINT_DEBUG_EOL > 0
+			    (void)fprintf (stderr, "# %04d EOL_CR\n", __LINE__);
+#endif
 			    set_eol_is_cr (csv);
+			    }
 			csv->used--;
 			csv->has_ahead++;
 			if (fnum == 1 && f == 0 && SvCUR (sv) == 0 && csv->skip_empty_rows) {
@@ -2222,17 +2237,17 @@ EOLX:
 		    SET_EOL_TYPE (csv, EOL_TYPE_CRNL);
 
 #if MAINT_DEBUG > 1 || MAINT_DEBUG_EOL > 0
-	    (void)fprintf (stderr, "# %04d %d/%d/%03x pos %d = CRNL, eolx = %d, eol_pos = %d, tp: %02x (cr: %d, c0: %d)\t%s (eol = %s)\n",
-		__LINE__, waitingForField ? 1 : 0, sv ? 1 : 0, f, spl, csv->eolx, csv->eol_pos, csv->eol_type, csv->eol_is_cr, c0,
-		_pretty_strl (csv->bptr + csv->used), _pretty_strl (csv->eol));
+		    (void)fprintf (stderr, "# %04d %d/%d/%03x pos %d = CRNL, eolx = %d, eol_pos = %d, tp: %02x (cr: %d, c0: %d)\t%s (eol = %s)\n",
+			__LINE__, waitingForField ? 1 : 0, sv ? 1 : 0, f, spl, csv->eolx, csv->eol_pos, csv->eol_type, csv->eol_is_cr, c0,
+			_pretty_strl (csv->bptr + csv->used), _pretty_strl (csv->eol));
 #endif
 		    goto EOLX;
 		    }
 
 #if MAINT_DEBUG > 1 || MAINT_DEBUG_EOL > 0
-	    (void)fprintf (stderr, "# %04d %d/%d/%03x eolx = %d, eol_pos = %d, tp: %02x (cr: %d, c0: %d)\t%s (eol = %s (%d)), useIO: %d\n",
-		__LINE__, waitingForField ? 1 : 0, sv ? 1 : 0, f, csv->eolx, csv->eol_pos, csv->eol_type, csv->eol_is_cr, c0,
-		_pretty_strl (csv->bptr + csv->used), _pretty_strl (csv->eol), csv->eol_len, csv->useIO);
+		(void)fprintf (stderr, "# %04d %d/%d/%03x eolx = %d, eol_pos = %d, tp: %02x (cr: %d, c0: %d)\t%s (eol = %s (%d)), useIO: %d\n",
+		    __LINE__, waitingForField ? 1 : 0, sv ? 1 : 0, f, csv->eolx, csv->eol_pos, csv->eol_type, csv->eol_is_cr, c0,
+		    _pretty_strl (csv->bptr + csv->used), _pretty_strl (csv->eol), csv->eol_len, csv->useIO);
 #endif
 		if (csv->eol_len == 0) {
 		    /* 42\r#note\r43
@@ -2252,25 +2267,25 @@ EOLX:
 			     (csv->used += cl - 1)))) {
 			    /* EOL still unset, so scan for \r, \n or \r\n */
 			    char *p = csv->bptr + csv->used; /* at 'n' of note */
+			    int   u = 0;
 #if MAINT_DEBUG > 5 || MAINT_DEBUG_CMNT > 0
-			(void)fprintf (stderr,
-			    "# %04d COMMENT! cl = %d, size = %d, used = %d, p = %s\n",
-			    __LINE__, cl, csv->size, csv->used, _pretty_strl (p));
+			    (void)fprintf (stderr,
+				"# %04d COMMENT! cl = %d, size = %d, used = %d, p = %s\n",
+				__LINE__, cl, csv->size, csv->used, _pretty_strl (p));
 #endif
-			    int u = 0;
 			    while (p && *p && *p != CH_CR && *p != CH_NL) { p++; u++; };
 #if MAINT_DEBUG > 5 || MAINT_DEBUG_CMNT > 0
-			(void)fprintf (stderr,
-			    "# %04d COMMENT! cl = %d, size = %d, used = %d, u = %d, cl = %d\n",
-			    __LINE__, cl, csv->size, csv->used, u, cl);
+			    (void)fprintf (stderr,
+				"# %04d COMMENT! cl = %d, size = %d, used = %d, u = %d, cl = %d\n",
+				__LINE__, cl, csv->size, csv->used, u, cl);
 #endif
 			    if (p && *p && u) {
 				if (*p == CH_CR && p[1] && p[1] == CH_NL) u++;
 				csv->used += u;
 #if MAINT_DEBUG > 5 || MAINT_DEBUG_CMNT > 0
-			(void)fprintf (stderr,
-			    "# %04d COMMENT! cl = %d, size = %d, used = %d, u = %d\n",
-			    __LINE__, cl, csv->size, csv->used, u);
+				(void)fprintf (stderr,
+				    "# %04d COMMENT! cl = %d, size = %d, used = %d, u = %d\n",
+				    __LINE__, cl, csv->size, csv->used, u);
 #endif
 				}
 			    else {
@@ -2299,15 +2314,19 @@ EOLX:
 			     *                     ^
 			     */
 #if MAINT_DEBUG_EOL > 0
-	(void)fprintf (stderr, "# %04d parse eol CR/IO: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x, c: %d, c2: %d)\n",
-	    __LINE__, _pretty_str (csv->eol, csv->eol_len), csv->eol_len, csv->eol_is_cr, csv->eolx, csv->eol_pos, csv->eol_type, c, c2);
+			(void)fprintf (stderr, "# %04d parse eol CR/IO: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x, c: %d, c2: %d)\n",
+			    __LINE__, _pretty_str (csv->eol, csv->eol_len), csv->eol_len, csv->eol_is_cr, csv->eolx, csv->eol_pos, csv->eol_type, c, c2);
 #endif
 			if (csv->strict_eol && csv->eol_type) {
 			    unless (csv->eol_type == EOL_TYPE_CR)
 				ERROR_EOL;
 			    }
-			else
+			else {
+#if MAINT_DEBUG_EOL > 0
+			    (void)fprintf (stderr, "# %04d EOL_CR\n", __LINE__);
+#endif
 			    set_eol_is_cr (csv);
+			    }
 			csv->used--;
 			csv->has_ahead++;
 			if (fnum == 1 && f == 0 && SvCUR (sv) == 0 && csv->skip_empty_rows) {
@@ -2373,9 +2392,9 @@ EOLX:
 			if (p && *p && u) {
 			    csv->used = u + cl + 1;
 #if MAINT_DEBUG > 5 || MAINT_DEBUG_CMNT > 0
-		    (void)fprintf (stderr,
-			"# %04d COMMENT! cl = %d, size = %d, used = %d, u = %d\n",
-			__LINE__, cl, csv->size, csv->used, u);
+			    (void)fprintf (stderr,
+				"# %04d COMMENT! cl = %d, size = %d, used = %d, u = %d\n",
+				__LINE__, cl, csv->size, csv->used, u);
 #endif
 			    }
 			else {
@@ -2523,8 +2542,8 @@ static int cx_c_xsParse (pTHX_ csv_t csv, HV *hv, AV *av, AV *avf, SV *src, bool
     if (csv.eolx || csv.eol_is_cr) {
 	/* local $/ = $eol */
 #if MAINT_DEBUG_EOL > 0
-    (void)fprintf (stderr, "# %04d Parse EOLX/RS: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x)\n",
-	__LINE__, _pretty_str (csv.eol, csv.eol_len), csv.eol_len, csv.eol_is_cr, csv.eolx, csv.eol_pos, csv.eol_type);
+	(void)fprintf (stderr, "# %04d Parse EOLX/RS: '%s'\t(len: %d, is_cr: %d, x: %d, pos: %d, tp: %02x)\n",
+	    __LINE__, _pretty_str (csv.eol, csv.eol_len), csv.eol_len, csv.eol_is_cr, csv.eolx, csv.eol_pos, csv.eol_type);
 #endif
 	SAVEGENERICSV (PL_rs);
 	PL_rs = newSVpvn ((char *)csv.eol, csv.eol_len);
